@@ -1,0 +1,28 @@
+# Binaries
+/onyx-storage
+/onyx-storage.exe
+*.exe
+*.test
+*.out
+
+# Dependencies / workspace
+vendor/
+go.work
+go.work.sum
+
+# Runtime / local data
+/data/
+*.db
+*.db-*
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+!.env.example

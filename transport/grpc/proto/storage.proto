@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package onyx.storage.v1;
+
+option go_package = "github.com/MahdiPezeshkian/onyx-storage/transport/grpc/pb;pb";
+
+// FileStorage exposes streaming object operations.
+// Large objects MUST use chunked streaming; never a single bytes field for the body.
+service FileStorage {
+  rpc UploadFile(stream UploadFileRequest) returns (UploadFileResponse);
+  rpc DownloadFile(DownloadFileRequest) returns (stream DownloadFileResponse);
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
+  rpc StatFile(StatFileRequest) returns (StatFileResponse);
+  rpc ExistsFile(ExistsFileRequest) returns (ExistsFileResponse);
+}
+
+message UploadFileRequest {
+  oneof data {
+    UploadMetadata metadata = 1;
+    bytes chunk = 2;
+  }
+}
+
+message UploadMetadata {
+  string key = 1;
+  string content_type = 2;
+  int64 size = 3;
+  map<string, string> metadata = 4;
+}
+
+message UploadFileResponse {
+  FileInfo info = 1;
+}
+
+message DownloadFileRequest {
+  string key = 1;
+}
+
+message DownloadFileResponse {
+  oneof data {
+    FileInfo info = 1;
+    bytes chunk = 2;
+  }
+}
+
+message DeleteFileRequest {
+  string key = 1;
+}
+
+message DeleteFileResponse {}
+
+message StatFileRequest {
+  string key = 1;
+}
+
+message StatFileResponse {
+  FileInfo info = 1;
+}
+
+message ExistsFileRequest {
+  string key = 1;
+}
+
+message ExistsFileResponse {
+  bool exists = 1;
+}
+
+message FileInfo {
+  string key = 1;
+  string name = 2;
+  int64 size = 3;
+  string content_type = 4;
+  string etag = 5;
+  string hash = 6;
+  int64 created_at_unix = 7;
+  int64 updated_at_unix = 8;
+  map<string, string> metadata = 9;
+  string cid = 10;
+}
+
+service Health {
+  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
+  rpc Ready(ReadyCheckRequest) returns (ReadyCheckResponse);
+}
+
+message HealthCheckRequest {}
+message HealthCheckResponse {
+  string status = 1;
+}
+
+message ReadyCheckRequest {}
+message ReadyCheckResponse {
+  string status = 1;
+  bool ready = 2;
+}
